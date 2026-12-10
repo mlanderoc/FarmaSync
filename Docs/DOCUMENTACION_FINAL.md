@@ -51,7 +51,6 @@ El esquema relacional completo (claves primarias, foráneas y políticas de borr
 | **RESTRICT** (16) | Todo lo demás: proveedor/empleado/producto → pedidos, lotes, ventas, pérdidas; lote → detalles de venta y pérdidas; pedido → lotes; receta → detalles de venta; cliente/producto → recetas; producto → auditoría de precios (23 FK en `01_Esquema.sql` + 1 de la auditoría en `04_Triggers.sql`) | Es historial, trazabilidad sanitaria o respaldo legal: no puede perderse. |
 | SET NULL / anular | Ninguna | `detalles_ventas.id_receta` admite NULL (venta sin receta) pero **la FK es RESTRICT**, no "anular". |
 
-> **Inconsistencia a corregir en su documentación anterior.** El README de `Esquema relacional/` dice que Receta→Detalle_venta es `ANULAR` (SET NULL); el PDF y el esquema real usan `RESTRICT`, que es lo correcto para una receta que respalda legalmente una venta. Digan `RESTRICT` en todos lados.
 
 **Verificación** (`tests/12_Politicas_Borrado.sql`, cada prueba en una transacción con `ROLLBACK`; resultados en `docs/evidencias/11_politicas_borrado.txt`): las 8 CASCADE y las RESTRICT (13 casos representativos) se comportan según el diseño. Cambios frente a la "Tabla V" del PDF de la Entrega 2, porque desde entonces se agregaron tres claves foráneas (`lotes.id_pedido`, `recetas_medicas.id_cliente`, `recetas_medicas.referencia_producto`, las tres RESTRICT):
 
@@ -132,7 +131,7 @@ También hay tres funciones auxiliares: `fn_stock_disponible(referencia)` (SQL),
 | ¿Hay que aplazarlo? | **No.** Debe verificarse en el momento de insertar cada línea, porque la siguiente línea de la misma venta depende de lo ya despachado. (Solo los *constraint triggers* AFTER pueden aplazarse; aquí un aplazamiento retrasaría el error sin ganar nada.) | **No.** Escribe en la misma transacción, así que confirma o se deshace junto con el `UPDATE`. Aplazarlo solo serviría para registrar una vez el valor *final* si se cambia el precio varias veces en una transacción; no es un requisito. |
 | Por qué no basta un CHECK/FK | Compara con otras tablas (lote, venta, receta, despachos previos); un CHECK solo ve su fila. | La historia de cambios no es expresable declarativamente. |
 
-Detalle: el trigger de validación bloquea la receta (`FOR UPDATE`) para que dos ventas simultáneas no se repartan el mismo saldo (ver §9).
+Detalle: el trigger de validación bloquea la receta (`FOR UPDATE`) para que dos ventas simultáneas no se repartan el mismo saldo.
 
 ## 8. Transacciones (`tests/09_Transacciones.sql`)
 
@@ -209,7 +208,6 @@ Las contraseñas de los roles se pasan por variables de entorno (`.env`, ignorad
 
 **Evidencia:** `docs/evidencias/02_respaldo.txt` y `03_restauracion.txt` (17 tablas coinciden fila por fila; 8 rutinas —3 funciones, 3 procedimientos y 2 funciones de trigger—, 2 triggers y 3 vistas restauradas). Además se comprobó que restaurar en un clúster sin los roles falla con `role "rol_aplicacion" does not exist`, de ahí el paso previo del script.
 
-> **`[COMPLETAR]` Reemplacen estas evidencias por las de su propia máquina:** ejecuten los tres scripts y guarden la salida en `docs/evidencias/`. Lo que ven hoy fue generado en un entorno de prueba.
 
 ### Límites conocidos (honestidad técnica)
 
