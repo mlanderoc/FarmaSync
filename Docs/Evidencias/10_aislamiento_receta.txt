@@ -1,0 +1,38 @@
+
+=== READ COMMITTED ===
+[A] despachó 2 unidades con la receta 1
+[A] terminó
+psql:tests/11_receta_sesion.sql:6: ERROR:  La receta 1 prescribe 3 unidades y ya se despacharon 3; no alcanza para 2
+CONTEXT:  PL/pgSQL function fn_trg_validar_detalle_venta() line 74 at RAISE
+[B] despachó 2 unidades con la receta 1
+psql:tests/11_receta_sesion.sql:8: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+[B] terminó
+total despachado con la receta 1 (prescritas 3): 3
+
+=== REPEATABLE READ ===
+psql:tests/11_receta_sesion.sql:6: ERROR:  Las ventas con receta no se admiten en REPEATABLE READ; use READ COMMITTED o SERIALIZABLE
+CONTEXT:  PL/pgSQL function fn_trg_validar_detalle_venta() line 40 at RAISE
+[A] despachó 2 unidades con la receta 1
+psql:tests/11_receta_sesion.sql:8: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+[A] terminó
+psql:tests/11_receta_sesion.sql:6: ERROR:  Las ventas con receta no se admiten en REPEATABLE READ; use READ COMMITTED o SERIALIZABLE
+CONTEXT:  PL/pgSQL function fn_trg_validar_detalle_venta() line 40 at RAISE
+[B] despachó 2 unidades con la receta 1
+psql:tests/11_receta_sesion.sql:8: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+[B] terminó
+total despachado con la receta 1 (prescritas 3): 1
+
+=== SERIALIZABLE ===
+[A] despachó 2 unidades con la receta 1
+[A] terminó
+psql:tests/11_receta_sesion.sql:6: ERROR:  could not serialize access due to read/write dependencies among transactions
+DETAIL:  Reason code: Canceled on conflict out to pivot 2879, during read.
+HINT:  The transaction might succeed if retried.
+CONTEXT:  SQL statement "SELECT COALESCE(SUM(cantidad), 0)                         FROM DETALLES_VENTAS
+     WHERE id_receta = NEW.id_receta
+       AND NOT (id_venta = NEW.id_venta AND id_lote = NEW.id_lote)"
+PL/pgSQL function fn_trg_validar_detalle_venta() line 68 at SQL statement
+[B] despachó 2 unidades con la receta 1
+psql:tests/11_receta_sesion.sql:8: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+[B] terminó
+total despachado con la receta 1 (prescritas 3): 3

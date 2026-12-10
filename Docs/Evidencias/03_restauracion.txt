@@ -1,0 +1,25 @@
+farmasync_20261210_124746.dump: OK
+>> Creando base vacía farmasync_restauracion
+>> Restaurando
+>> Comparando filas (original vs restaurada)
+TABLA                        ORIGINAL RESTAURADA  ESTADO
+auditoria_precios                   0          0  OK
+clientes                            5          5  OK
+detalles_pedidos                   11         11  OK
+detalles_ventas                     7          7  OK
+empleados                           5          5  OK
+insumos_medicos                     5          5  OK
+lotes                               9          9  OK
+medicamentos                       10         10  OK
+medicamentos_controlados            5          5  OK
+medicamentos_libres                 5          5  OK
+pedidos                             5          5  OK
+perdidas                            5          5  OK
+personas                           10         10  OK
+productos                          15         15  OK
+proveedores                         5          5  OK
+recetas_medicas                     5          5  OK
+ventas                              5          5  OK
+>> Objetos de lógica restaurados:
+8 rutinas (funciones y procedimientos), 2 triggers, 3 vistas
+RESTAURACIÓN VERIFICADA

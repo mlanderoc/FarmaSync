@@ -1,0 +1,140 @@
+Null display is "(null)".
+
+=== FUNCIÓN 1: fn_stock_disponible (lotes vencidos no cuentan) ===
+ stock_acetaminofen | stock_zolpidem 
+--------------------+----------------
+                192 |              0
+(1 row)
+
+
+=== FUNCIÓN 2: fn_receta_saldo (receta 1: tramadol, 3 prescritas, 1 despachada) ===
+ esta_vigente |  vence_el  | unidades_prescritas | unidades_despachadas | unidades_saldo 
+--------------+------------+---------------------+----------------------+----------------
+ t            | 2026-12-24 |                   3 |                    1 |              2
+(1 row)
+
+--- receta inexistente (error esperado) ---
+psql:tests/06_Demo_Funcionalidad.sql:20: ERROR:  La receta 999 no existe
+
+=== TRIGGER 1 (validación): casos que deben ser RECHAZADOS ===
+BEGIN
+INSERT 0 1
+--- a) controlado SIN receta ---
+psql:tests/06_Demo_Funcionalidad.sql:31: ERROR:  El producto MED-C01 es de medicamento controlado y exige receta médica
+ROLLBACK
+BEGIN
+INSERT 0 1
+--- b) receta de OTRO cliente (receta 1 es del cliente 6; vende al 7) ---
+psql:tests/06_Demo_Funcionalidad.sql:38: ERROR:  La receta 1 pertenece a otro cliente
+ROLLBACK
+BEGIN
+INSERT 0 1
+--- c) receta de OTRO producto (receta 1 es tramadol; el lote 5 es alprazolam) ---
+psql:tests/06_Demo_Funcionalidad.sql:45: ERROR:  La receta 1 prescribe MED-C01, no MED-C02
+ROLLBACK
+BEGIN
+INSERT 0 1
+--- d) despachar MÁS de lo prescrito (saldo 2, se piden 3) ---
+psql:tests/06_Demo_Funcionalidad.sql:52: ERROR:  La receta 1 prescribe 3 unidades y ya se despacharon 1; no alcanza para 3
+ROLLBACK
+BEGIN
+--- e) receta VENCIDA: se simula una venta fechada 40 días después de emitida la receta 1 ---
+INSERT 0 1
+psql:tests/06_Demo_Funcionalidad.sql:60: ERROR:  La receta 1 no está vigente (emitida 2026-11-24, vale 30 días)
+ROLLBACK
+BEGIN
+--- f) lote VENCIDO: venta fechada después del vencimiento del lote 6 (2026-12-31) ---
+INSERT 0 1
+psql:tests/06_Demo_Funcionalidad.sql:68: ERROR:  El lote 6 está vencido (venció el 2026-12-31): no se puede vender
+ROLLBACK
+
+=== TRIGGER 2 (auditoría): cambio de precio queda registrado ===
+BEGIN
+SET
+UPDATE 1
+UPDATE 1
+UPDATE 1
+ referencia_producto | precio_anterior | precio_nuevo | usuario_app |   fecha    
+---------------------+-----------------+--------------+-------------+------------
+ MED-L01             |         8500.00 |      9000.00 | sofia.diaz  | 2026-12-10
+(1 row)
+
+ROLLBACK
+
+=== PROCEDIMIENTOS que FALLAN con mensaje claro (comprueban lo que reciben) ===
+psql:tests/06_Demo_Funcionalidad.sql:84: ERROR:  El empleado 99 no existe
+psql:tests/06_Demo_Funcionalidad.sql:85: ERROR:  El cliente 99 no existe
+psql:tests/06_Demo_Funcionalidad.sql:86: ERROR:  El producto NO-EXISTE no existe
+psql:tests/06_Demo_Funcionalidad.sql:87: ERROR:  El pedido 1 está en estado Recibido y no admite recepciones
+psql:tests/06_Demo_Funcionalidad.sql:88: ERROR:  Del producto MED-L04 faltan por recibir 100 unidades y se intentan recibir 101
+psql:tests/06_Demo_Funcionalidad.sql:89: ERROR:  Acción inválida "Regalo": use Rebaja, Destruccion, Devolucion al proveedor, Donacion u Otra
+
+=== PROCEDIMIENTO TRANSACCIONAL: registrar_venta ===
+--- Estado inicial ---
+ id_lote | referencia_producto | cantidad_disponible 
+---------+---------------------+---------------------
+       1 | MED-L01             |                 192
+       4 | MED-C01             |                  59
+(2 rows)
+
+ ventas_antes 
+--------------
+            5
+(1 row)
+
+--- 1) Venta correcta: 2 acetaminofén + 1 tramadol con receta 1 ---
+ p_id_venta 
+------------
+          7
+(1 row)
+
+ id_venta | valor_total 
+----------+-------------
+        7 |    35500.00
+(1 row)
+
+ id_lote | cantidad_disponible 
+---------+---------------------
+       1 |                 190
+       4 |                  58
+(2 rows)
+
+ esta_vigente |  vence_el  | unidades_prescritas | unidades_despachadas | unidades_saldo 
+--------------+------------+---------------------+----------------------+----------------
+ t            | 2026-12-24 |                   3 |                    2 |              1
+(1 row)
+
+--- 2) Venta que FALLA a mitad: el 1.er ítem es válido, el 2.º pide más stock del que hay ---
+psql:tests/06_Demo_Funcionalidad.sql:109: ERROR:  Stock insuficiente de INS-02 : faltan 9901 unidades
+--- Verificación: NADA cambió (ni venta, ni detalles, ni stock del 1.er ítem) ---
+ ventas_despues 
+----------------
+              6
+(1 row)
+
+ id_lote | cantidad_disponible 
+---------+---------------------
+       1 |                 190
+(1 row)
+
+--- 3) Venta que viola la regla de receta (controlado sin receta) ---
+psql:tests/06_Demo_Funcionalidad.sql:115: ERROR:  El producto MED-C02 es de medicamento controlado y exige receta médica
+ ventas_siguen_en 
+------------------
+                6
+(1 row)
+
+
+=== SIN TRANSACCIÓN (lo que pasaría con sentencias sueltas, cada una con auto-commit) ===
+Se vende 250 unidades de INS-03 (lote 9 tiene 200) con los mismos pasos, pero sueltos:
+INSERT 0 1
+INSERT 0 1
+psql:tests/06_Demo_Funcionalidad.sql:123: ERROR:  new row for relation "lotes" violates check constraint "lote_cantidad_no_negativa"
+--- Resultado: quedó una venta de 250 unidades "fantasma" y el stock NO se descontó ---
+ id_venta | valor_total | vendidas | stock_lote_9 
+----------+-------------+----------+--------------
+      950 |  1875000.00 |      250 |          200
+(1 row)
+
+--- Limpieza de la demostración ---
+DELETE 1

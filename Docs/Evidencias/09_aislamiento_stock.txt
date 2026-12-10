@@ -1,0 +1,22 @@
+
+=== 1) READ COMMITTED + leer/escribir valor absoluto -> final 99: una venta se PERDIÓ (debía ser 98) ===
+[sesion A] leyó stock = 100
+[sesion B] leyó stock = 100
+[sesion A] terminó
+[sesion B] terminó
+stock final = 99
+
+=== 2) REPEATABLE READ + mismo patrón -> final 99 y un error: la 2.ª sesión se rechaza (al reintentar queda 98) ===
+[sesion A] leyó stock = 100
+[sesion B] leyó stock = 100
+[sesion A] terminó
+psql:tests/10_aislamiento_sesion.sql:9: ERROR:  could not serialize access due to concurrent update
+[sesion B] terminó
+stock final = 99
+
+=== 3) READ COMMITTED + UPDATE relativo (lo que hacen los procedimientos) -> final 98: correcto ===
+[sesion A] descontó 1 unidad con UPDATE relativo
+[sesion A] terminó
+[sesion B] descontó 1 unidad con UPDATE relativo
+[sesion B] terminó
+stock final = 98

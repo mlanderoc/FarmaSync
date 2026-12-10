@@ -1,0 +1,7 @@
+>> Recreando la base farmasync
+>> sql/01_Esquema.sql
+>> sql/02_Datos.sql
+>> sql/03_Procedimientos.sql
+>> sql/04_Triggers.sql
+>> sql/05_Seguridad.sql
+>> Listo: base farmasync reconstruida.

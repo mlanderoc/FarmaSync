@@ -1,0 +1,68 @@
+ codigo_lote |  nombre_comercial   |         proveedor          | cantidad_disponible | fecha_vencimiento 
+-------------+---------------------+----------------------------+---------------------+-------------------
+ L-2026-006  | Clonazepam 2 mg     | Laboratorios Andinos       |                  39 | 2026-12-31
+ L-2026-004  | Tramadol 50 mg      | Laboratorios Andinos       |                  59 | 2027-01-20
+ L-2026-005  | Alprazolam 0.5 mg   | Laboratorios Andinos       |                  78 | 2027-02-28
+ L-2026-002  | Ibuprofeno 400 mg   | Droguería Mayorista S.A.S. |                 147 | 2027-03-15
+ L-2026-001  | Acetaminofén 500 mg | Droguería Mayorista S.A.S. |                 192 | 2027-06-30
+ L-2026-003  | Loratadina 10 mg    | Droguería Mayorista S.A.S. |                 118 | 2027-09-01
+ L-2026-008  | Guantes de nitrilo  | Insumos Médicos del Sur    |                  98 | 2027-11-30
+ L-2026-007  | Jeringa 5 ml        | Insumos Médicos del Sur    |                 498 | 2028-01-01
+ L-2026-009  | Gasa estéril 10x10  | Insumos Médicos del Sur    |                 200 | 2028-06-30
+(9 rows)
+
+    cliente     | compras | total_comprado 
+----------------+---------+----------------
+ Juan Castro    |       2 |       45300.00
+ Paula Mejía    |       1 |       38300.00
+ Diego Rojas    |       1 |       30400.00
+ Valentina Cruz |       1 |        8500.00
+ Camilo Núñez   |       0 |              0
+(5 rows)
+
+ cliente_sin_compras 
+---------------------
+ Camilo Núñez
+(1 row)
+
+         proveedor          | pedidos_pendientes 
+----------------------------+--------------------
+ Distribuciones Salud Total |                  1
+ Droguería Mayorista S.A.S. |                  0
+ Farma Express              |                  0
+ Insumos Médicos del Sur    |                  0
+ Laboratorios Andinos       |                  0
+(5 rows)
+
+         proveedor          | pedidos_pendientes 
+----------------------------+--------------------
+ Distribuciones Salud Total |                  1
+(1 row)
+
+ registro_medico |    paciente    |    medicamento    | cantidad_prescrita | despachadas | saldo 
+-----------------+----------------+-------------------+--------------------+-------------+-------
+ RM-10001        | Juan Castro    | Tramadol 50 mg    |                  3 |           1 |     2
+ RM-10002        | Diego Rojas    | Alprazolam 0.5 mg |                  4 |           2 |     2
+ RM-10003        | Paula Mejía    | Clonazepam 2 mg   |                  2 |           0 |     2
+ RM-10004        | Valentina Cruz | Morfina 10 mg/ml  |                  3 |           0 |     3
+ RM-10005        | Camilo Núñez   | Zolpidem 10 mg    |                  2 |           0 |     2
+(5 rows)
+
+   empleado    | vendido  
+---------------+----------
+ Marta Ruiz    | 92100.00
+ Carlos Pérez  | 30400.00
+ Sofía Díaz    |        0
+ Andrés Torres |        0
+ Laura Gómez   |        0
+(5 rows)
+
+   empleado    | vendido_inflado 
+---------------+-----------------
+ Marta Ruiz    |       157200.00
+ Carlos Pérez  |        30400.00
+ Sofía Díaz    |               0
+ Andrés Torres |               0
+ Laura Gómez   |               0
+(5 rows)
+

@@ -1,0 +1,2 @@
+[2026-12-10T12:47:46+00:00] Respaldando farmasync -> /tmp/repo/respaldos/farmasync_20261210_124746.dump
+[2026-12-10T12:47:47+00:00] OK (76K); sha256 guardado.

@@ -1,0 +1,93 @@
+Null display is "(null)".
+=== ESTADO INICIAL ===
+ ventas | stock_lote_1 | lotes | perdidas 
+--------+--------------+-------+----------
+      5 |          192 |     9 |        5
+(1 row)
+
+
+=== T1: COMMIT — vender 2 unidades de acetaminofén ===
+BEGIN
+ p_id_venta 
+------------
+          6
+(1 row)
+
+COMMIT
+ ventas | stock_lote_1 
+--------+--------------
+      6 |          190
+(1 row)
+
+
+=== T2: ROLLBACK — vender 3 unidades y arrepentirse ===
+BEGIN
+ p_id_venta 
+------------
+          7
+(1 row)
+
+--- dentro de T2 (se ve el efecto) ---
+ ventas | stock_lote_1 
+--------+--------------
+      7 |          187
+(1 row)
+
+ROLLBACK
+--- después del ROLLBACK (no queda nada) ---
+ ventas | stock_lote_1 
+--------+--------------
+      6 |          190
+(1 row)
+
+
+=== T3: ROLLBACK TO SAVEPOINT ===
+BEGIN
+ p_id_lote 
+-----------
+        10
+(1 row)
+
+SAVEPOINT
+ p_id_perdida 
+--------------
+            6
+(1 row)
+
+--- sentencia que falla (el lote 1 no tiene 99999 unidades) ---
+psql:tests/09_Transacciones.sql:64: ERROR:  El lote 1 solo tiene 189 unidades; no se pueden registrar 99999 como pérdida
+--- la transacción quedó abortada: cualquier sentencia se ignora ---
+psql:tests/09_Transacciones.sql:66: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ROLLBACK
+--- tras ROLLBACK TO SAVEPOINT la transacción vuelve a ser utilizable ---
+ p_id_perdida 
+--------------
+            7
+(1 row)
+
+COMMIT
+ lotes | stock_lote_1 | destruccion_b | perdida_c 
+-------+--------------+---------------+-----------
+    10 |          190 |             0 |         1
+(1 row)
+
+ estado  
+---------
+ Parcial
+(1 row)
+
+
+=== T4: falla sin savepoint; el COMMIT final equivale a ROLLBACK ===
+BEGIN
+ p_id_perdida 
+--------------
+            8
+(1 row)
+
+psql:tests/09_Transacciones.sql:86: ERROR:  El lote 3 solo tiene 117 unidades; no se pueden registrar 99999 como pérdida
+ROLLBACK
+ destrucciones_lote_3 
+----------------------
+                    0
+(1 row)
+

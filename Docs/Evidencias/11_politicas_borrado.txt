@@ -1,0 +1,92 @@
+--- 1) Cliente recién creado, sin ventas ni recetas: se borra y el CASCADE se lleva su rol
+BEGIN
+INSERT 0 1
+INSERT 0 1
+DELETE 1
+ filas_cliente_restantes 
+-------------------------
+                       0
+(1 row)
+
+ROLLBACK
+--- 1b) Cliente sin ventas pero CON recetas (id 10): RECHAZADO (RESTRICT en recetas_medicas.id_cliente)
+        (cambio respecto a la Entrega 2: esa FK se agregó después del PDF)
+BEGIN
+psql:tests/12_Politicas_Borrado.sql:21: ERROR:  update or delete on table "clientes" violates foreign key constraint "receta_id_cliente_fkey" on table "recetas_medicas"
+ROLLBACK
+--- 2) Persona que es empleado CON ventas (id 3): RECHAZADO (RESTRICT en ventas.id_empleado)
+BEGIN
+psql:tests/12_Politicas_Borrado.sql:26: ERROR:  update or delete on table "empleados" violates foreign key constraint "venta_id_empleado_fkey" on table "ventas"
+ROLLBACK
+--- 3) Empleado con pedidos (id 4): RECHAZADO
+BEGIN
+psql:tests/12_Politicas_Borrado.sql:31: ERROR:  update or delete on table "empleados" violates foreign key constraint "pedido_id_empleado_fkey" on table "pedidos"
+ROLLBACK
+--- 4) Producto nuevo sin lotes, pedidos ni recetas: se borra; el CASCADE se lleva sus especializaciones
+BEGIN
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+DELETE 1
+ en_medicamentos | en_controlados 
+-----------------+----------------
+               0 |              0
+(1 row)
+
+ROLLBACK
+--- 4b) Producto con receta (MED-C05): RECHAZADO (RESTRICT en recetas_medicas.referencia_producto)
+BEGIN
+psql:tests/12_Politicas_Borrado.sql:46: ERROR:  update or delete on table "productos" violates foreign key constraint "receta_referencia_producto_fkey" on table "recetas_medicas"
+ROLLBACK
+--- 5) Producto con lotes y pedidos (MED-L01): RECHAZADO
+BEGIN
+psql:tests/12_Politicas_Borrado.sql:51: ERROR:  update or delete on table "productos" violates foreign key constraint "detalle_pedido_referencia_producto_fkey" on table "detalles_pedidos"
+ROLLBACK
+--- 6) Proveedor sin pedidos ni lotes: se borra
+BEGIN
+DELETE 1
+ROLLBACK
+--- 7) Proveedor con pedidos (900123456-1): RECHAZADO
+BEGIN
+psql:tests/12_Politicas_Borrado.sql:62: ERROR:  update or delete on table "proveedores" violates foreign key constraint "pedido_nit_proveedor_fkey" on table "pedidos"
+ROLLBACK
+--- 8) Lote ya vendido (id 1): RECHAZADO (trazabilidad sanitaria)
+BEGIN
+psql:tests/12_Politicas_Borrado.sql:67: ERROR:  update or delete on table "lotes" violates foreign key constraint "detalle_venta_id_lote_fkey" on table "detalles_ventas"
+ROLLBACK
+--- 9) Venta: se borra y el CASCADE elimina sus líneas
+BEGIN
+DELETE 1
+ lineas_restantes 
+------------------
+                0
+(1 row)
+
+ROLLBACK
+--- 10) Pedido cuyos lotes ya ingresaron (id 1): RECHAZADO (lotes.id_pedido es RESTRICT)
+BEGIN
+psql:tests/12_Politicas_Borrado.sql:78: ERROR:  update or delete on table "pedidos" violates foreign key constraint "lote_id_pedido_fkey" on table "lotes"
+ROLLBACK
+--- 11) Pedido sin lotes (se prueba con uno sin lotes, si existe): CASCADE elimina sus líneas
+BEGIN
+DELETE 2
+ lineas_de_pedidos_sin_lotes 
+-----------------------------
+                           0
+(1 row)
+
+ROLLBACK
+--- 12) Receta sin uso: se borra
+BEGIN
+DELETE 3
+ROLLBACK
+--- 13) Receta ya usada en una venta (id 1): RECHAZADA (respaldo legal)
+BEGIN
+psql:tests/12_Politicas_Borrado.sql:95: ERROR:  update or delete on table "recetas_medicas" violates foreign key constraint "detalle_venta_id_receta_fkey" on table "detalles_ventas"
+ROLLBACK
+--- Comprobación: la base quedó intacta ---
+ personas | ventas | productos | pedidos 
+----------+--------+-----------+---------
+       10 |      5 |        15 |       5
+(1 row)
+

@@ -1,0 +1,42 @@
+--- tabla base con datos personales (debe fallar) ---
+psql:/tmp/repo/tests/07_Demo_Seguridad_analista.sql:4: ERROR:  permission denied for table personas
+--- ventas base (debe fallar) ---
+psql:/tmp/repo/tests/07_Demo_Seguridad_analista.sql:6: ERROR:  permission denied for table ventas
+--- escribir en una tabla (debe fallar) ---
+psql:/tmp/repo/tests/07_Demo_Seguridad_analista.sql:8: ERROR:  permission denied for table productos
+--- bitácora de auditoría (debe fallar) ---
+psql:/tmp/repo/tests/07_Demo_Seguridad_analista.sql:10: ERROR:  permission denied for table auditoria_precios
+--- vista de ventas (OK, sin nombres, correos, teléfonos ni EPS) ---
+ id_venta | cargo_vendedor | cliente_anonimo |  nombre_comercial   |     tipo_producto      | subtotal | con_receta 
+----------+----------------+-----------------+---------------------+------------------------+----------+------------
+        1 | Cajero         | C00006          | Acetaminofén 500 mg | Medicamento libre      | 17000.00 | f
+        1 | Cajero         | C00006          | Ibuprofeno 400 mg   | Medicamento libre      |  9800.00 | f
+        2 | Cajero         | C00006          | Tramadol 50 mg      | Medicamento controlado | 18500.00 | t
+        3 | Cajero         | C00007          | Acetaminofén 500 mg | Medicamento libre      | 25500.00 | f
+        3 | Cajero         | C00007          | Loratadina 10 mg    | Medicamento libre      | 12800.00 | f
+(5 rows)
+
+--- vista de inventario (OK) ---
+ referencia | stock_vendible | lotes_vencen_en_90_dias | proximo_vencimiento 
+------------+----------------+-------------------------+---------------------
+ INS-01     |            498 |                       0 | 2028-01-01
+ INS-02     |             98 |                       0 | 2027-11-30
+ INS-03     |            200 |                       0 | 2028-06-30
+ MED-C01    |             59 |                       1 | 2027-01-20
+ MED-C02    |             78 |                       1 | 2027-02-28
+(5 rows)
+
+--- alertas de vencimiento a 90 días (OK: la función no expone datos personales) ---
+ lote_codigo |  producto_nombre  | unidades |  vence_el  | dias_restantes 
+-------------+-------------------+----------+------------+----------------
+ L-2026-006  | Clonazepam 2 mg   |       39 | 2026-12-31 |             21
+ L-2026-004  | Tramadol 50 mg    |       59 | 2027-01-20 |             41
+ L-2026-005  | Alprazolam 0.5 mg |       78 | 2027-02-28 |             80
+(3 rows)
+
+--- stock vendible de un producto con la función (OK) ---
+ stock_vendible_acetaminofen 
+-----------------------------
+                         192
+(1 row)
+

@@ -1,0 +1,34 @@
+--- leer datos maestros (OK) ---
+ personas 
+----------
+       10
+(1 row)
+
+--- borrar una venta (debe fallar: el historial no se borra) ---
+psql:/tmp/repo/tests/08_Demo_Seguridad_app.sql:6: ERROR:  permission denied for table ventas
+--- alterar el precio de una línea vendida (debe fallar) ---
+psql:/tmp/repo/tests/08_Demo_Seguridad_app.sql:8: ERROR:  permission denied for table detalles_ventas
+--- leer la bitácora de precios (debe fallar) ---
+psql:/tmp/repo/tests/08_Demo_Seguridad_app.sql:10: ERROR:  permission denied for table auditoria_precios
+--- cambiar un precio (OK) y la bitácora lo registra igual, vía trigger SECURITY DEFINER ---
+SET
+UPDATE 1
+--- registrar una venta por procedimiento (OK) ---
+ p_id_venta 
+------------
+          6
+(1 row)
+
+--- recibir mercancía y registrar una pérdida por procedimiento (OK) ---
+ p_id_lote 
+-----------
+        10
+(1 row)
+
+ p_id_perdida 
+--------------
+            6
+(1 row)
+
+--- invocar a mano una función de trigger (debe fallar) ---
+psql:/tmp/repo/tests/08_Demo_Seguridad_app.sql:20: ERROR:  permission denied for function fn_trg_auditar_precio

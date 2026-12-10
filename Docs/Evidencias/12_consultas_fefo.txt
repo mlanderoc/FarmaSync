@@ -1,0 +1,58 @@
+ codigo_lote | cantidad_disponible | fecha_vencimiento | dias_restantes 
+-------------+---------------------+-------------------+----------------
+ L-2026-001  |                 192 | 2027-06-30        |            202
+(1 row)
+
+ lote_codigo | producto_referencia |  producto_nombre  | unidades |  vence_el  | dias_restantes 
+-------------+---------------------+-------------------+----------+------------+----------------
+ L-2026-006  | MED-C03             | Clonazepam 2 mg   |       39 | 2026-12-31 |             21
+ L-2026-004  | MED-C01             | Tramadol 50 mg    |       59 | 2027-01-20 |             41
+ L-2026-005  | MED-C02             | Alprazolam 0.5 mg |       78 | 2027-02-28 |             80
+(3 rows)
+
+ lote_codigo | producto_referencia | producto_nombre | unidades |  vence_el  | dias_restantes 
+-------------+---------------------+-----------------+----------+------------+----------------
+ L-2026-006  | MED-C03             | Clonazepam 2 mg |       39 | 2026-12-31 |             21
+(1 row)
+
+         proveedor          | eventos | unidades | valor_perdido 
+----------------------------+---------+----------+---------------
+ Insumos Médicos del Sur    |       2 |        4 |      49800.00
+ Droguería Mayorista S.A.S. |       2 |        4 |      36600.00
+ Laboratorios Andinos       |       1 |        1 |      21000.00
+ Distribuciones Salud Total |       0 |        0 |             0
+ Farma Express              |       0 |        0 |             0
+(5 rows)
+
+ perdida_total_trimestre 
+-------------------------
+               107400.00
+(1 row)
+
+ referencia |  nombre_comercial   | vendido | en_bodega | retirado | rotacion_pct 
+------------+---------------------+---------+-----------+----------+--------------
+ INS-01     | Jeringa 5 ml        |       0 |       498 |        2 |          0.0
+ INS-02     | Guantes de nitrilo  |       0 |        98 |        2 |          0.0
+ INS-03     | Gasa estéril 10x10  |       0 |       200 |        0 |          0.0
+ MED-C03    | Clonazepam 2 mg     |       0 |        39 |        1 |          0.0
+ MED-L02    | Ibuprofeno 400 mg   |       1 |       147 |        2 |          0.7
+ MED-C01    | Tramadol 50 mg      |       1 |        59 |        0 |          1.7
+ MED-L03    | Loratadina 10 mg    |       2 |       118 |        0 |          1.7
+ MED-C02    | Alprazolam 0.5 mg   |       2 |        78 |        0 |          2.5
+ MED-L01    | Acetaminofén 500 mg |       6 |       192 |        2 |          3.0
+(9 rows)
+
+ id_venta | fecha | nombre_comercial | lote_vendido | vencia_vendido | lote_que_debio_salir | vencia_debido 
+----------+-------+------------------+--------------+----------------+----------------------+---------------
+(0 rows)
+
+BEGIN
+INSERT 0 1
+ id_venta |  nombre_comercial   | lote_vendido | lote_que_debio_salir 
+----------+---------------------+--------------+----------------------
+        1 | Acetaminofén 500 mg | L-2026-001   | L-PRUEBA-FEFO
+        3 | Acetaminofén 500 mg | L-2026-001   | L-PRUEBA-FEFO
+        5 | Acetaminofén 500 mg | L-2026-001   | L-PRUEBA-FEFO
+(3 rows)
+
+ROLLBACK
