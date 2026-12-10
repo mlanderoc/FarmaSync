@@ -31,3 +31,49 @@ El sistema permitirá registrar y consultar información relacionada con:
 ## Objetivo
 
 Diseñar una base de datos que permita mejorar la trazabilidad de los productos, facilitar la rotación del inventario mediante FEFO y generar información útil para la toma de decisiones relacionadas con compras, ventas y productos próximos a vencer.
+
+## Estado del proyecto: Entrega 3
+
+La base se construye con las migraciones de `sql/`, en orden y sobre una base vacía:
+
+| Archivo | Contenido |
+|---|---|
+| `sql/01_Esquema.sql` | Tablas, claves, restricciones, políticas de borrado |
+| `sql/02_Datos.sql` | Datos de prueba ficticios |
+| `sql/03_Procedimientos.sql` | 3 procedimientos (`CALL`): `registrar_venta`, `recibir_mercancia`, `registrar_perdida`; 3 funciones, entre ellas `fn_lotes_por_vencer` (alertas de vencimiento) |
+| `sql/04_Triggers.sql` | Trigger de validación (receta, lote vencido) y de auditoría de precios |
+| `sql/05_Seguridad.sql` | Roles con privilegios mínimos y vistas sin datos personales |
+
+## Mapa del repositorio
+
+```
+sql/                migraciones vigentes (01 a 05)
+consultas/          consultas JOIN y preguntas de negocio FEFO
+tests/              demostraciones: funcionalidad, seguridad, transacciones, concurrencia, borrado
+scripts/            reconstruir.sh · respaldo.sh · restaurar_prueba.sh
+docs/               DOCUMENTACION_FINAL.md · diagramas/ (EER y relacional actualizados) · NORMALIZACION.md · DICCIONARIO_DATOS.md · GUIA_SUSTENTACION.md · evidencias/
+Diagrama EER/       diagrama EER de la Entrega 1 + Diagrama_EER_Actualizado
+Esquema relacional/ esquema de la Entrega 1 + Esquema_Relacional_Actualizado
+Documentacion/      planteamiento del problema (Entregas 1 y 2)
+Declaracion de IA/  declaración de uso de IA (Entrega 2)
+Scripts de SQL/     scripts históricos de las Entregas 1 y 2 (ver su NOTA)
+```
+
+## Requisitos
+
+PostgreSQL 16+ (`psql`, `pg_dump`, `pg_restore` en el PATH). Los scripts `.sh` son de Linux/macOS; en **Windows** úsenlos desde **Git Bash** (se instala con Git) o WSL. Para regenerar los diagramas: Graphviz (`dot`) y Python 3.
+
+## Reconstruir y probar
+
+```bash
+cp .env.example .env     # completar contraseñas; .env NO se sube a Git
+./scripts/reconstruir.sh
+psql -d farmasync -f tests/06_Demo_Funcionalidad.sql
+```
+
+Documento principal: [`docs/DOCUMENTACION_FINAL.md`](docs/DOCUMENTACION_FINAL.md).
+
+## Reglas del repositorio
+
+- Una migración aplicada no se edita: se corrige con la siguiente.
+- Sin credenciales ni datos personales reales en el repositorio.
