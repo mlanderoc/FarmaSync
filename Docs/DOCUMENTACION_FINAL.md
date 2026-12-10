@@ -191,7 +191,6 @@ Receta 1: 3 prescritas, 1 despachada (saldo 2). Dos cajeros despachan 2 cada uno
 | clave_hash | EMPLEADOS | Credencial | Hash PBKDF2 con sal (nunca texto plano); sin acceso para el analista; fuera de todas las vistas. |
 | registro_medico, eps, paciente–medicamento–dosis | RECETAS_MEDICAS | **Sensible (salud)** | Sin acceso para el analista; la app solo inserta y lee; en vistas el cliente es un código anónimo y la receta solo un booleano `con_receta`. |
 
-En Colombia, los datos de salud son **datos sensibles** bajo la Ley 1581 de 2012 (habeas data); por eso se separan y se minimizan. `[Si el grupo lo desea, verificar con el docente cómo citar la norma.]`
 
 ### Credenciales fuera del repositorio
 
