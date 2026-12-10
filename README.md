@@ -38,20 +38,20 @@ La base se construye con las migraciones de `sql/`, en orden y sobre una base va
 
 | Archivo | Contenido |
 |---|---|
-| `sql/01_Esquema.sql` | Tablas, claves, restricciones, políticas de borrado |
-| `sql/02_Datos.sql` | Datos de prueba ficticios |
-| `sql/03_Procedimientos.sql` | 3 procedimientos (`CALL`): `registrar_venta`, `recibir_mercancia`, `registrar_perdida`; 3 funciones, entre ellas `fn_lotes_por_vencer` (alertas de vencimiento) |
-| `sql/04_Triggers.sql` | Trigger de validación (receta, lote vencido) y de auditoría de precios |
-| `sql/05_Seguridad.sql` | Roles con privilegios mínimos y vistas sin datos personales |
+| `Sql/01_Esquema.sql` | Tablas, claves, restricciones, políticas de borrado |
+| `Sql/02_Datos.sql` | Datos de prueba ficticios |
+| `Sql/03_Procedimientos.sql` | 3 procedimientos (`CALL`): `registrar_venta`, `recibir_mercancia`, `registrar_perdida`; 3 funciones, entre ellas `fn_lotes_por_vencer` (alertas de vencimiento) |
+| `Sql/04_Triggers.sql` | Trigger de validación (receta, lote vencido) y de auditoría de precios |
+| `Sql/05_Seguridad.sql` | Roles con privilegios mínimos y vistas sin datos personales |
 
 ## Mapa del repositorio
 
 ```
-sql/                migraciones vigentes (01 a 05)
-consultas/          consultas JOIN y preguntas de negocio FEFO
-tests/              demostraciones: funcionalidad, seguridad, transacciones, concurrencia, borrado
-scripts/            reconstruir.sh · respaldo.sh · restaurar_prueba.sh
-docs/               DOCUMENTACION_FINAL.md · diagramas/ (EER y relacional actualizados) · NORMALIZACION.md · DICCIONARIO_DATOS.md · GUIA_SUSTENTACION.md · evidencias/
+Sql/                migraciones vigentes (01 a 05)
+Consultas/          consultas JOIN y preguntas de negocio FEFO
+Tests/              demostraciones: funcionalidad, seguridad, transacciones, concurrencia, borrado
+Scripts/            reconstruir.sh · respaldo.sh · restaurar_prueba.sh
+Docs/               DOCUMENTACION_FINAL.md · diagramas/ (EER y relacional actualizados) · NORMALIZACION.md · DICCIONARIO_DATOS.md · GUIA_SUSTENTACION.md · evidencias/
 Diagrama EER/       diagrama EER de la Entrega 1 + Diagrama_EER_Actualizado
 Esquema relacional/ esquema de la Entrega 1 + Esquema_Relacional_Actualizado
 Documentacion/      planteamiento del problema (Entregas 1 y 2)
@@ -71,9 +71,13 @@ cp .env.example .env     # completar contraseñas; .env NO se sube a Git
 psql -d farmasync -f tests/06_Demo_Funcionalidad.sql
 ```
 
-Documento principal: [`docs/DOCUMENTACION_FINAL.md`](docs/DOCUMENTACION_FINAL.md).
+Documento principal: [`Docs/DOCUMENTACION_FINAL.md`](Docs/DOCUMENTACION_FINAL.md).
 
 ## Reglas del repositorio
 
 - Una migración aplicada no se edita: se corrige con la siguiente.
 - Sin credenciales ni datos personales reales en el repositorio.
+
+## Link del repositorio
+
+(https://github.com/mlanderoc/FarmaSync/edit/main/README.md)
