@@ -1,0 +1,162 @@
+-- ============================================================================
+-- 04_TRIGGERS.sql  (Entrega 3)
+--
+-- Trigger 1 (VALIDACIÓN): trg_validar_detalle_venta
+--   Reglas que un CHECK/FK no puede expresar porque cruzan varias tablas:
+--     a) no se vende un lote vencido;
+--     b) un medicamento CONTROLADO exige receta;
+--     c) la receta debe ser del mismo cliente y del mismo producto;
+--     d) la receta debe estar vigente (30 días) en la fecha de la venta;
+--     e) lo despachado no puede superar lo prescrito.
+--   Por qué en la base y no solo en la aplicación: es una obligación legal
+--   (medicamentos de control especial); la base la hace cumplir sin importar
+--   quién escriba (la app, un script, un DBA con prisa).
+--
+-- Trigger 2 (AUDITORÍA): trg_auditar_precio
+--   Todo cambio de PRODUCTOS.precio queda registrado (antes, después, quién,
+--   cuándo). El precio afecta ingresos y no hay forma declarativa de guardar
+--   historia de cambios.
+-- ============================================================================
+
+BEGIN;
+
+-- ----------------------------------------------------------------------------
+-- TRIGGER 1: validación de cada línea de venta
+-- ----------------------------------------------------------------------------
+CREATE FUNCTION fn_trg_validar_detalle_venta()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  v_referencia  varchar(30);
+  v_vencimiento date;
+  v_fecha_venta timestamp;
+  v_id_cliente  integer;
+  v_controlado  boolean;
+  v_receta      RECETAS_MEDICAS%ROWTYPE;
+  v_despachado  integer;
+BEGIN
+  SELECT referencia_producto, fecha_vencimiento
+    INTO v_referencia, v_vencimiento
+    FROM LOTES WHERE id_lote = NEW.id_lote;
+
+  SELECT fecha, id_cliente
+    INTO v_fecha_venta, v_id_cliente
+    FROM VENTAS WHERE id_venta = NEW.id_venta;
+
+  -- a) lote vencido
+  IF v_vencimiento < v_fecha_venta::date THEN
+    RAISE EXCEPTION 'El lote % está vencido (venció el %): no se puede vender',
+      NEW.id_lote, v_vencimiento
+      USING ERRCODE = 'check_violation';
+  END IF;
+
+  -- b) controlado sin receta
+  v_controlado := EXISTS (SELECT 1 FROM MEDICAMENTOS_CONTROLADOS
+                          WHERE referencia_medicamento = v_referencia);
+  IF v_controlado AND NEW.id_receta IS NULL THEN
+    RAISE EXCEPTION 'El producto % es de medicamento controlado y exige receta médica',
+      v_referencia
+      USING ERRCODE = 'check_violation';
+  END IF;
+
+  IF NEW.id_receta IS NOT NULL THEN
+    -- El bloqueo de abajo solo protege en READ COMMITTED (y SERIALIZABLE detecta el
+    -- conflicto por sí solo). En REPEATABLE READ la sesión conserva su "fotografía"
+    -- vieja y dos cajeros podrían despachar la misma receta dos veces: se rechaza.
+    IF current_setting('transaction_isolation') = 'repeatable read' THEN
+      RAISE EXCEPTION 'Las ventas con receta no se admiten en REPEATABLE READ; use READ COMMITTED o SERIALIZABLE'
+        USING ERRCODE = 'feature_not_supported';
+    END IF;
+
+    -- Se bloquea la receta para que dos ventas simultáneas no se la repartan dos veces.
+    SELECT * INTO v_receta
+      FROM RECETAS_MEDICAS WHERE id_receta_medica = NEW.id_receta
+      FOR UPDATE;
+
+    -- c) mismo producto y mismo paciente
+    IF v_receta.referencia_producto <> v_referencia THEN
+      RAISE EXCEPTION 'La receta % prescribe %, no %',
+        NEW.id_receta, v_receta.referencia_producto, v_referencia
+        USING ERRCODE = 'check_violation';
+    END IF;
+    IF v_receta.id_cliente <> v_id_cliente THEN
+      RAISE EXCEPTION 'La receta % pertenece a otro cliente', NEW.id_receta
+        USING ERRCODE = 'check_violation';
+    END IF;
+
+    -- d) vigencia de 30 días
+    IF v_fecha_venta < v_receta.fecha OR v_fecha_venta > v_receta.fecha + interval '30 days' THEN
+      RAISE EXCEPTION 'La receta % no está vigente (emitida %, vale 30 días)',
+        NEW.id_receta, v_receta.fecha::date
+        USING ERRCODE = 'check_violation';
+    END IF;
+
+    -- e) saldo (se excluye la propia fila, por si es un UPDATE)
+    SELECT COALESCE(SUM(cantidad), 0) INTO v_despachado
+      FROM DETALLES_VENTAS
+     WHERE id_receta = NEW.id_receta
+       AND NOT (id_venta = NEW.id_venta AND id_lote = NEW.id_lote);
+
+    IF v_despachado + NEW.cantidad > v_receta.cantidad_prescrita THEN
+      RAISE EXCEPTION 'La receta % prescribe % unidades y ya se despacharon %; no alcanza para %',
+        NEW.id_receta, v_receta.cantidad_prescrita, v_despachado, NEW.cantidad
+        USING ERRCODE = 'check_violation';
+    END IF;
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_validar_detalle_venta
+  BEFORE INSERT OR UPDATE OF id_venta, id_lote, cantidad, id_receta
+  ON DETALLES_VENTAS
+  FOR EACH ROW
+  EXECUTE FUNCTION fn_trg_validar_detalle_venta();
+
+-- ----------------------------------------------------------------------------
+-- TRIGGER 2: auditoría de cambios de precio
+-- ----------------------------------------------------------------------------
+CREATE TABLE AUDITORIA_PRECIOS (
+  id_auditoria        integer GENERATED BY DEFAULT AS IDENTITY,
+  referencia_producto varchar(30)   NOT NULL,
+  precio_anterior     numeric(12,2) NOT NULL,
+  precio_nuevo        numeric(12,2) NOT NULL,
+  usuario_bd          varchar(63)   NOT NULL DEFAULT session_user,
+  -- La app usa un único usuario de BD; para saber QUIÉN fue, puede declarar
+  -- SET LOCAL app.usuario = 'sofia.diaz' antes del UPDATE (opcional).
+  usuario_app         varchar(100),
+  fecha               timestamp     NOT NULL DEFAULT now(),
+  CONSTRAINT auditoria_precio_clave_primaria PRIMARY KEY (id_auditoria),
+  CONSTRAINT auditoria_precio_producto_fkey
+    FOREIGN KEY (referencia_producto) REFERENCES PRODUCTOS(referencia) ON DELETE RESTRICT
+);
+
+CREATE INDEX idx_auditoria_precios_producto ON AUDITORIA_PRECIOS (referencia_producto, fecha);
+
+-- SECURITY DEFINER: el trigger escribe en la bitácora con los permisos de su dueño,
+-- así el rol de la aplicación NO necesita (ni tiene) permiso para tocar la bitácora.
+CREATE FUNCTION fn_trg_auditar_precio()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+BEGIN
+  -- session_user (quien inició sesión), no current_user: dentro de una función
+  -- SECURITY DEFINER current_user sería el dueño de la función, no quien hizo el cambio.
+  INSERT INTO AUDITORIA_PRECIOS (referencia_producto, precio_anterior, precio_nuevo, usuario_bd, usuario_app)
+  VALUES (OLD.referencia, OLD.precio, NEW.precio, session_user,
+          NULLIF(current_setting('app.usuario', true), ''));
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_auditar_precio
+  AFTER UPDATE OF precio ON PRODUCTOS
+  FOR EACH ROW
+  WHEN (OLD.precio IS DISTINCT FROM NEW.precio)
+  EXECUTE FUNCTION fn_trg_auditar_precio();
+
+COMMIT;
