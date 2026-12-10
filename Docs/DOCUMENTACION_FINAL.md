@@ -5,8 +5,6 @@
 Integrantes: Merlin Yelenis Landero Cuello · Carlos Raúl Gómez Galvis · Melany Piñeres Castro · Juan Román Pedroza Hernández · Franco Cuello Villazón · Isaac Daniel Bonilla Guerra
 Motor: PostgreSQL 16 · Etiqueta de entrega: `entrega-final`
 
-> **Para el grupo.** Quedan por completar los puntos marcados `[COMPLETAR]` (evidencias en su máquina, verificación real de la declaración de IA). El planteamiento, las preguntas de negocio y los supuestos de abajo son los de su documento de las Entregas 1 y 2 (`Documentacion/FarmaSync.pdf`), resumidos; el texto completo está en ese PDF.
-
 ---
 
 ## 1. Planteamiento del problema
