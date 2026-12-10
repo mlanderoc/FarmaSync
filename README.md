@@ -56,7 +56,7 @@ Diagrama EER/       diagrama EER de la Entrega 1 + Diagrama_EER_Actualizado
 Esquema relacional/ esquema de la Entrega 1 + Esquema_Relacional_Actualizado
 Documentacion/      planteamiento del problema (Entregas 1 y 2)
 Declaracion de IA/  declaración de uso de IA (Entrega 2)
-Scripts de SQL/     scripts históricos de las Entregas 1 y 2 (ver su NOTA)
+Scripts de SQL/     scripts históricos de las Entregas 1 y 2
 ```
 
 ## Requisitos
@@ -66,7 +66,7 @@ PostgreSQL 16+ (`psql`, `pg_dump`, `pg_restore` en el PATH). Los scripts `.sh` s
 ## Reconstruir y probar
 
 ```bash
-cp .env.example .env     # completar contraseñas; .env NO se sube a Git
+cp .env.example .env     # completar contraseñas; 
 ./scripts/reconstruir.sh
 psql -d farmasync -f tests/06_Demo_Funcionalidad.sql
 ```
