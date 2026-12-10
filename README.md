@@ -80,4 +80,4 @@ Documento principal: [`Docs/DOCUMENTACION_FINAL.md`](Docs/DOCUMENTACION_FINAL.md
 
 ## Link del repositorio
 
-(https://github.com/mlanderoc/FarmaSync/edit/main/README.md)
+[`https://github.com/mlanderoc/FarmaSync/edit/main/README.md`](https://github.com/mlanderoc/FarmaSync/edit/main/README.md).
