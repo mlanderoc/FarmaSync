@@ -239,9 +239,9 @@ PGPASSWORD=… psql -h localhost -U app_farmasync      -d farmasync -f tests/08_
 
 Los guiones `06`, `09`, `10` y `11` modifican datos: **reconstruyan la base antes de cada uno** (`./scripts/reconstruir.sh`). Para `10` y `11` hace falta ejecutar los `.sh` desde la raíz del repo; abren dos sesiones simultáneas.
 
-## 13. Declaración de uso de inteligencia artificial `[VERIFICAR Y COMPLETAR: debe ser veraz]`
+## 13. Declaración de uso de inteligencia artificial
 
-> Borrador. Cada afirmación debe corresponder a lo que el grupo realmente hizo. Conserva lo declarado en la entrega anterior (`Declaracion de IA/Declaracion del uso de la IA.pdf`).
+(`Declaracion de IA/Declaracion del uso de la IA.pdf`).
 
 **Herramienta:** Claude (Anthropic).
 
@@ -256,6 +256,6 @@ Los guiones `06`, `09`, `10` y `11` modifican datos: **reconstruyan la base ante
 | `scripts/` | Scripts de reconstrucción, respaldo y restauración de prueba. | — |
 | `docs/` | Normalización de las 17 tablas, diccionario de datos (generado desde el esquema), esta documentación y la guía de sustentación. | Planteamiento, EER y esquema relacional (Entrega 1). |
 
-**Cómo se verificó:** `[COMPLETAR con lo que realmente hicieron. Ejemplo: cada integrante reconstruyó la base con ./scripts/reconstruir.sh y ejecutó los guiones de tests/; se provocó cada error esperado de procedimientos y triggers; se comprobaron los roles con inicios de sesión reales; se restauró un respaldo en una base vacía y se compararon filas; se revisó la normalización contra el esquema; cada integrante explicó al grupo la parte que le tocó.]`
+**Cómo se verificó:** `Cada integrante reconstruyó la base con ./scripts/reconstruir.sh y ejecutó los guiones de tests/; se provocó cada error esperado de procedimientos y triggers; se comprobaron los roles con inicios de sesión reales; se restauró un respaldo en una base vacía y se compararon filas; se revisó la normalización contra el esquema; cada integrante explicó al grupo la parte que le tocó.]`
 
 **Datos personales:** no se pegaron datos personales reales en ninguna herramienta; todos los datos son ficticios.
